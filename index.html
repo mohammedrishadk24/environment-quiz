@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Environment Quiz — How Green Is Your Brain?</title>
+<meta name="description" content="A fun environment quiz for your phone. Pick 10 or 20 surprising questions from everyday life. No sign-up, just your name.">
+<meta name="theme-color" content="#023021">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='36' r='26' fill='%235AB01A'/%3E%3Ccircle cx='24' cy='34' r='4' fill='%23023021'/%3E%3Ccircle cx='40' cy='34' r='4' fill='%23023021'/%3E%3Cpath d='M24 44 Q32 50 40 44' stroke='%23023021' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ WELCOME ============ -->
+  <section id="screen-welcome" class="screen active">
+    <div class="dots" aria-hidden="true"></div>
+    <div class="leaf leaf-tl" aria-hidden="true">&#127793;</div>
+    <div class="leaf leaf-tr" aria-hidden="true">&#127793;</div>
+    <p class="pill">THE ENVIRONMENT QUIZ</p>
+    <p class="tagline">PLAY &middot; LEARN &middot; SHARE</p>
+    <h1>HOW<br>GREEN<br>IS YOUR<br><span class="green-word">BRAIN?</span></h1>
+    <div class="mascot" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="96" height="96">
+        <ellipse cx="38" cy="26" rx="20" ry="9" fill="#35700F" transform="rotate(-28 38 26)"/>
+        <ellipse cx="82" cy="26" rx="20" ry="9" fill="#5AB01A" transform="rotate(28 82 26)"/>
+        <circle cx="60" cy="66" r="42" fill="#5AB01A" stroke="#023021" stroke-width="3"/>
+        <rect x="30" y="56" width="24" height="14" rx="7" fill="#023021"/>
+        <rect x="66" y="56" width="24" height="14" rx="7" fill="#023021"/>
+        <line x1="54" y1="63" x2="66" y2="63" stroke="#023021" stroke-width="3"/>
+        <path d="M46 80 Q60 90 74 80" stroke="#023021" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="34" cy="76" r="4" fill="#F472B6"/>
+        <circle cx="86" cy="76" r="4" fill="#F472B6"/>
+      </svg>
+    </div>
+    <p class="intro">Surprising questions from everyday life. Pick an answer, learn the fact behind it, and climb the board.</p>
+    <div class="choice-wrap">
+      <button class="choice" id="choose-10">
+        <span class="choice-num">10</span>
+        <span class="choice-label">questions</span>
+        <span class="choice-sub">Quick game &middot; about 2 minutes</span>
+      </button>
+      <button class="choice" id="choose-20">
+        <span class="choice-num">20</span>
+        <span class="choice-label">questions</span>
+        <span class="choice-sub">Full game &middot; about 4 minutes</span>
+      </button>
+    </div>
+    <p class="fine">No sign-up. Just your name and your best guesses.</p>
+    <p class="fine" id="resume-line" hidden><button class="linklike" id="resume-btn">Resume your unfinished game &rarr;</button></p>
+    <p class="fine"><button class="linklike" id="board-link">See the leaderboard &rarr;</button></p>
+  </section>
+
+  <!-- ============ NAME ENTRY ============ -->
+  <section id="screen-name" class="screen">
+    <button class="back" data-back="welcome">&larr; Back</button>
+    <h2>Almost there</h2>
+    <p class="intro" id="mode-line">You picked the quick game.</p>
+    <label class="field-label" for="nickname">Your name or nickname</label>
+    <input id="nickname" type="text" maxlength="24" placeholder="e.g. Priya" autocomplete="off">
+    <label class="field-label" for="event-code">Event code <span class="optional">(optional)</span></label>
+    <input id="event-code" type="text" maxlength="20" placeholder="e.g. INFOSYS" autocomplete="off">
+    <p class="hint">An event code keeps a separate leaderboard for your company or event. Leave it blank for the open board.</p>
+    <button class="btn-primary" id="start-btn">Start the quiz &rarr;</button>
+    <p class="fine">Your first finished game counts for the leaderboard. Time is only a tie-breaker.</p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen">
+    <div class="game-top">
+      <span id="q-progress">Question 1 of 10</span>
+      <span id="score-counter">Score: 0</span>
+    </div>
+    <div class="progress-bar"><div id="progress-fill"></div></div>
+    <div class="game-joy">
+      <div class="mini-mascot" id="mini-mascot" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="46" height="46">
+          <circle cx="24" cy="26" r="21" fill="#5AB01A" stroke="#023021" stroke-width="2.5"/>
+          <circle class="eye-dot" cx="17" cy="22" r="2.6" fill="#023021"/>
+          <circle class="eye-dot" cx="31" cy="22" r="2.6" fill="#023021"/>
+          <path class="eye-happy" d="M13 23 Q17 18 21 23" stroke="#023021" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path class="eye-happy" d="M27 23 Q31 18 35 23" stroke="#023021" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path id="mini-mouth" d="M16 31 L32 31" stroke="#023021" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle class="cheek" cx="13" cy="29" r="2.4" fill="#F472B6"/>
+          <circle class="cheek" cx="35" cy="29" r="2.4" fill="#F472B6"/>
+        </svg>
+      </div>
+      <div class="growth" aria-hidden="true">
+        <div class="plant">
+          <div class="sprout">
+            <div class="stem" id="growth-stem"></div>
+            <div class="sprout-leaf leaf-a" id="growth-leaf1"></div>
+            <div class="sprout-leaf leaf-b" id="growth-leaf2"></div>
+            <div class="bloom" id="growth-bloom">&#9733;</div>
+          </div>
+          <div class="pot"></div>
+        </div>
+        <span class="growth-label" id="growth-label">Your sprout is growing</span>
+      </div>
+    </div>
+    <h2 id="q-text">Question text</h2>
+    <div id="options"></div>
+    <div id="feedback" hidden>
+      <p id="feedback-verdict"></p>
+      <p id="feedback-correct"></p>
+      <p id="feedback-why"></p>
+      <p id="feedback-source"></p>
+      <div class="feedback-actions">
+        <button class="btn-secondary" id="bonus-btn">Make me a bonus question</button>
+        <button class="btn-primary" id="next-btn">Next &rarr;</button>
+      </div>
+    </div>
+    <div id="bonus-box" hidden>
+      <p class="bonus-tag">BONUS &middot; just for fun, not scored</p>
+      <h3 id="bonus-text"></h3>
+      <div id="bonus-options"></div>
+      <p id="bonus-feedback" hidden></p>
+      <button class="btn-primary" id="bonus-next-btn" hidden>Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="screen">
+    <p class="pill">YOUR RESULT</p>
+    <h2 id="result-title">Brilliant!</h2>
+    <div class="ring-wrap">
+      <svg viewBox="0 0 160 160" width="160" height="160">
+        <circle cx="80" cy="80" r="66" fill="none" stroke="#E8F3E5" stroke-width="14"/>
+        <circle id="ring-fill" cx="80" cy="80" r="66" fill="none" stroke="#5AB01A" stroke-width="14" stroke-linecap="round" transform="rotate(-90 80 80)"/>
+        <text id="ring-pct" x="80" y="88" text-anchor="middle">0%</text>
+      </svg>
+    </div>
+    <p class="result-score" id="result-score">You got 8 out of 10 right</p>
+    <p class="result-meta" id="result-meta">Time: 1 min 20 sec &middot; Rank #2 on the board</p>
+    <p class="result-note" id="result-note" hidden>Your first score counts, so this game did not change the board.</p>
+    <canvas id="score-photo" width="1080" height="1080" hidden></canvas>
+    <img id="score-photo-img" alt="Your quiz score card">
+    <div class="share-actions">
+      <button class="btn-primary" id="share-wa-btn">Share photo on WhatsApp</button>
+      <button class="btn-secondary" id="save-photo-btn">Save photo</button>
+      <button class="btn-secondary" id="share-msg-btn">Share by WhatsApp message</button>
+    </div>
+    <div class="result-actions">
+      <button class="btn-secondary" id="play-again-btn">Play again</button>
+      <button class="btn-secondary" id="view-board-btn">See the leaderboard</button>
+    </div>
+    <p class="fine" id="share-status"></p>
+  </section>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <section id="screen-board" class="screen">
+    <button class="back" data-back="welcome">&larr; Back</button>
+    <h2>Leaderboard</h2>
+    <div class="board-tabs">
+      <button class="board-tab active" id="tab-open">Open board</button>
+      <button class="board-tab" id="tab-event">Event board</button>
+    </div>
+    <p class="hint" id="board-code-line" hidden>Event code: <b id="board-code"></b></p>
+    <div id="board-list"></div>
+    <p class="fine">Scores are saved on this phone only. There is no shared board across phones in this version.</p>
+    <hr>
+    <details id="organiser">
+      <summary>Organiser view</summary>
+      <div id="organiser-stats"></div>
+      <div class="organiser-actions">
+        <button class="btn-secondary" id="csv-btn">Download scores (CSV)</button>
+        <button class="btn-secondary" id="clear-btn">Clear this board</button>
+      </div>
+      <p class="fine">Removing an entry is for test entries only. Clearing the board cannot be undone.</p>
+    </details>
+  </section>
+
+  <div id="confetti" aria-hidden="true"></div>
+  <p id="load-error" class="load-error" hidden>Could not load the questions. Check your connection and reload the page.</p>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
