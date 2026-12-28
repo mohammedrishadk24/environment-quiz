@@ -262,43 +262,53 @@
   }
 
   /* ---------- draw questions ---------- */
-  /* Each game is a shuffled mix of difficulties — mostly easy and medium,
-     only one or two hard ones (owner's call, 26 Dec 2026: the games felt too difficult):
-     10-question game: 5 easy, 4 medium, 1 hard
-     20-question game: 9 easy, 9 medium, 2 hard
-     Least-used questions are preferred inside each difficulty pool.
-     If a pool runs short, the gap is filled from the other pools. */
+  /* Every game covers all 10 topics evenly (owner's call, 29 Dec 2026):
+     20-question game: exactly 2 questions from each topic
+     10-question game: exactly 1 question from each topic
+     Mostly easy and medium, only one or two hard ones in a game
+     (owner's call, 26 Dec 2026: the games felt too difficult):
+     20-question game: at most 2 hard; 10-question game: at most 1 hard.
+     Least-used questions are preferred inside each topic.
+     If a topic runs short, the gap is filled from the other topics. */
   function drawQuestions(mode) {
-    var need = mode === 20
-      ? { easy: 9, medium: 9, hard: 2 }
-      : { easy: 5, medium: 4, hard: 1 };
+    var perCat = mode === 20 ? 2 : 1;
+    var hardCap = mode === 20 ? 2 : 1;
     var usage = loadJSON(LS_USAGE, {});
     var picked = [];
-    var byDiff = { easy: [], medium: [], hard: [] };
+    var hardCount = 0;
+    var byCat = {};
     BANK.questions.forEach(function (q) {
-      var d = q.difficulty || 'medium';
-      if (!byDiff[d]) d = 'medium';
-      byDiff[d].push(q);
+      var c = q.category || 'General';
+      if (!byCat[c]) byCat[c] = [];
+      byCat[c].push(q);
     });
-    function takeFrom(pool, n) {
+    var cats = shuffle(Object.keys(byCat));
+    function takeFromCat(pool, n) {
       if (n <= 0 || pool.length === 0) return [];
       var sorted = pool.slice().sort(function (a, b) { return (usage[a.id] || 0) - (usage[b.id] || 0); });
       var shortlist = sorted.slice(0, Math.max(n * 2, Math.ceil(sorted.length / 2)));
-      return shuffle(shortlist).slice(0, n);
-    }
-    ['easy', 'medium', 'hard'].forEach(function (d) {
-      var chosen = takeFrom(byDiff[d], need[d]);
-      chosen.forEach(function (q) { picked.push(q.id); });
-      var short = need[d] - chosen.length;
-      if (short > 0) {
-        var rest = [];
-        ['easy', 'medium', 'hard'].forEach(function (d2) {
-          if (d2 === d) return;
-          byDiff[d2].forEach(function (q) { if (picked.indexOf(q.id) === -1) rest.push(q); });
-        });
-        takeFrom(rest, short).forEach(function (q) { picked.push(q.id); });
+      var order = shuffle(shortlist);
+      var chosen = [];
+      for (var i = 0; i < order.length && chosen.length < n; i++) {
+        var q = order[i];
+        if ((q.difficulty || 'medium') === 'hard' && hardCount >= hardCap) continue;
+        chosen.push(q);
+        if ((q.difficulty || 'medium') === 'hard') hardCount++;
       }
+      for (var j = 0; j < order.length && chosen.length < n; j++) {
+        if (chosen.indexOf(order[j]) === -1) chosen.push(order[j]);
+      }
+      return chosen;
+    }
+    cats.forEach(function (c) {
+      takeFromCat(byCat[c], perCat).forEach(function (q) { picked.push(q.id); });
     });
+    var total = mode === 20 ? 20 : 10;
+    if (picked.length < total) {
+      var rest = [];
+      BANK.questions.forEach(function (q) { if (picked.indexOf(q.id) === -1) rest.push(q); });
+      takeFromCat(rest, total - picked.length).forEach(function (q) { picked.push(q.id); });
+    }
     return shuffle(picked);
   }
 
