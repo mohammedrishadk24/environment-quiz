@@ -118,9 +118,9 @@
       '<circle cx="88" cy="96" r="5" fill="#06351f" opacity="0.65"/><circle cx="120" cy="96" r="5" fill="#06351f" opacity="0.65"/>' +
       '<path d="M88 112 Q104 124 120 112" stroke="#06351f" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>';
     var cloudPath = 'M20 56 Q8 56 10 44 Q10 30 26 32 Q30 16 48 20 Q56 6 72 14 Q86 8 92 22 Q102 28 96 40 Q102 50 90 56 Z';
-    h += '<svg class="cloud c1" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff" stroke="#06351f" stroke-width="3"/></svg>';
-    h += '<svg class="cloud c2" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff" stroke="#06351f" stroke-width="3"/></svg>';
-    h += '<svg class="cloud c3" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff" stroke="#06351f" stroke-width="3"/></svg>';
+    h += '<svg class="cloud c1" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff"/></svg>';
+    h += '<svg class="cloud c2" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff"/></svg>';
+    h += '<svg class="cloud c3" viewBox="0 0 110 66"><path d="' + cloudPath + '" fill="#fff"/></svg>';
     h += '<div class="birds">' +
       '<svg viewBox="0 0 28 12" width="28" height="12"><path d="M1 8 Q7 1 14 8 Q21 1 27 8" stroke="#06351f" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.55"/></svg>' +
       '<svg viewBox="0 0 28 12" width="28" height="12"><path d="M1 8 Q7 1 14 8 Q21 1 27 8" stroke="#06351f" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="0.55"/></svg>' +
@@ -139,13 +139,14 @@
     var trees = [120, 330, 620, 905, 1150, 1330];
     var treesSvg = trees.map(function (x, i) {
       var c = i % 2 ? '#58b30d' : '#2e7d32';
-      return '<rect x="' + (x - 3) + '" y="152" width="6" height="28" fill="#06351f" opacity="0.5"/>' +
-        '<circle cx="' + x + '" cy="142" r="17" fill="' + c + '" opacity="0.5"/>';
+      return '<rect x="' + (x - 3) + '" y="152" width="6" height="28" fill="#06351f" opacity="0.8"/>' +
+        '<circle cx="' + x + '" cy="142" r="17" fill="' + c + '" opacity="0.8"/>';
     }).join('');
     h += '<svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M0 120 Q360 40 720 110 T1440 90 V220 H0 Z" fill="#b9dc9a" opacity="0.55"/>' +
-      '<path d="M0 160 Q400 90 760 150 T1440 130 V220 H0 Z" fill="#8fd14f" opacity="0.4"/>' +
+      '<path d="M0 120 Q360 40 720 110 T1440 90 V220 H0 Z" fill="#9ed67e" opacity="0.85"/>' +
+      '<path d="M0 160 Q400 90 760 150 T1440 130 V220 H0 Z" fill="#58b30d" opacity="0.6"/>' +
       treesSvg + '</svg>';
+    h += '<span aria-hidden="true" style="position:absolute;right:-30px;top:200px;width:150px;opacity:0.16;transform:rotate(24deg);pointer-events:none"><svg viewBox="0 0 40 24" width="150" height="90"><path d="' + leafPath + '" fill="#2e7d32"/></svg></span>';
     sky.innerHTML = h;
   }
 
