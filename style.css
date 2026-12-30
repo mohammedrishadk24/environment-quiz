@@ -41,13 +41,13 @@ body {
 .display { font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; }
 
 /* ---------- living background (fixed, behind everything) ---------- */
-#sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: linear-gradient(180deg, #d8edde 0%, #e9f2dc 34%, #f1eedb 62%); }
 .sky-glow {
   position: absolute; left: 50%; top: -10%; width: 90%; height: 55%;
   transform: translateX(-50%);
   background: radial-gradient(ellipse at center, rgba(255,255,255,0.65), rgba(255,255,255,0) 70%);
 }
-.sun { position: absolute; right: -3.5rem; top: -3.5rem; width: 13rem; height: 13rem; opacity: 0.7; }
+.sun { position: absolute; right: 0.9rem; top: 0.9rem; width: 9.4rem; height: 9.4rem; opacity: 1; }
 .sun-rays { position: absolute; inset: -14px; border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, var(--amber) 0deg 8deg, transparent 8deg 30deg);
   -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
@@ -57,9 +57,9 @@ body {
 @keyframes sun-spin { to { transform: rotate(360deg); } }
 .sun-face { position: absolute; inset: 0; }
 .cloud { position: absolute; opacity: 0.75; animation: cloud-drift linear infinite; }
-.cloud.c1 { top: 4%; width: 150px; animation-duration: 85s; animation-delay: -30s; }
-.cloud.c2 { top: 13%; width: 105px; animation-duration: 65s; animation-delay: -52s; opacity: 0.55; }
-.cloud.c3 { top: 24%; width: 185px; animation-duration: 110s; animation-delay: -12s; opacity: 0.45; }
+.cloud.c1 { top: 4%; width: 170px; animation-duration: 85s; animation-delay: -30s; opacity: 1; }
+.cloud.c2 { top: 13%; width: 120px; animation-duration: 65s; animation-delay: -52s; opacity: 0.9; }
+.cloud.c3 { top: 24%; width: 200px; animation-duration: 110s; animation-delay: -12s; opacity: 0.85; }
 @keyframes cloud-drift { from { left: -18vw; } to { left: 112vw; } }
 .birds { position: absolute; top: 9%; left: 0; width: 100%; animation: bird-cross 46s linear infinite; }
 @keyframes bird-cross { from { transform: translateX(-15vw); } to { transform: translateX(112vw); } }
@@ -76,10 +76,10 @@ body {
   92% { opacity: 0.9; }
   100% { transform: translate(2vw, 104vh) rotate(360deg); opacity: 0; }
 }
-.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 7rem; }
+.hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 9.4rem; }
 /* falling leaves rest while a game is in progress, so the question stays the focus */
 body.playing .falling-leaf { display: none; }
-@media (min-width: 640px) { .hills { height: 9rem; } }
+@media (min-width: 640px) { .hills { height: 11rem; } }
 
 #app { max-width: 600px; margin: 0 auto; padding: 0 20px 48px; position: relative; z-index: 1; }
 .screen { display: none; padding-top: 28px; }
