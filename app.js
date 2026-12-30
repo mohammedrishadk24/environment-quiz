@@ -12,6 +12,7 @@
   var byId = {};
   var game = null;       // active game state
   var bonusState = null; // current bonus question state
+  var tipTimer = null;   // pending takeaway auto-scroll timer (cleared if the player taps Next first)
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function $(id) { return document.getElementById(id); }
@@ -164,6 +165,8 @@
     var screens = document.querySelectorAll('.screen');
     for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
     $(id).classList.add('active');
+    // falling leaves rest while a game is in progress, so the question stays the focus
+    document.body.classList.toggle('playing', id === 'screen-game');
     window.scrollTo(0, 0);
     if (firstShowDone && !reduceMotion) flyAcross();
     firstShowDone = true;
@@ -412,13 +415,10 @@
     void card.offsetWidth;
     card.classList.add('pop-in');
     $('q-cat-text').textContent = q.category || q.topic || 'General';
-    var diff = q.difficulty || 'medium';
-    var dots = diff === 'easy' ? 1 : (diff === 'hard' ? 3 : 2);
-    var diffHtml = '';
-    for (var d = 0; d < 3; d++) diffHtml += '<span class="diff-dot' + (d < dots ? '' : ' off') + '"></span>';
-    $('q-diff').innerHTML = diffHtml + esc(diff.charAt(0).toUpperCase() + diff.slice(1));
     $('q-text').textContent = q.question;
     $('feedback').hidden = true;
+    clearTipTimer();
+    $('feedback-takeaway').classList.remove('tip-live');
     $('bonus-box').hidden = true;
     $('bonus-feedback').hidden = true;
     $('bonus-next-btn').hidden = true;
@@ -488,9 +488,18 @@
     $('feedback-verdict').textContent = correct ? 'Correct! Well done.' : 'Not quite. Here is why.';
     $('feedback-correct').textContent = 'Answer: ' + q.correctAnswer;
     $('feedback-why').textContent = q.explanation;
+    // Sprout's tip: filled now, but kept hidden until the auto-scroll lands on it
     var tk = $('feedback-takeaway');
-    if (q.takeaway) { $('feedback-takeaway-text').textContent = q.takeaway; tk.hidden = false; }
-    else { tk.hidden = true; }
+    tk.classList.remove('tip-live');
+    if (q.takeaway) {
+      $('feedback-takeaway-label').textContent = isActionTakeaway(q.takeaway) ? 'DO THIS' : 'SPROUT\u2019S TIP';
+      $('feedback-takeaway-text').textContent = q.takeaway;
+      $('feedback-takeaway-sprout').innerHTML = sproutSVG(correct ? 'cheer' : 'oops');
+      tk.hidden = false;
+      scheduleTipReveal();
+    } else {
+      tk.hidden = true;
+    }
     var src = $('feedback-source');
     if (q.sourceUrl) {
       src.innerHTML = 'Source: <a href="' + esc(q.sourceUrl) + '" target="_blank" rel="noopener">' + esc(q.sourceName || q.sourceUrl) + '</a>';
@@ -550,7 +559,44 @@
     $('bonus-next-btn').hidden = false;
   }
 
+  /* ---------- Sprout's tip auto-scroll (30 Dec 2026) ----------
+     After an answer, right/wrong stay on screen for about 1.5 seconds so the
+     player sees the result, then the page scrolls down to the tip by itself
+     and Sprout flies in to tell it. If the player taps Next first, the
+     pending scroll is cancelled so it never fires on the new question. */
+  var ACTION_WORDS = ['use', 'carry', 'fix', 'close', 'support', 'protect', 'choose', 'switch', 'save', 'reduce', 'reuse', 'recycle', 'plant', 'avoid', 'turn', 'check', 'keep', 'take', 'bring', 'install', 'replace', 'share'];
+  function isActionTakeaway(text) {
+    if (!text) return false;
+    var words = text.trim().split(/\s+/);
+    var first = words[0].replace(/[^A-Za-z]/g, '').toLowerCase();
+    if (ACTION_WORDS.indexOf(first) !== -1) return true;
+    // "Always use ..." / "Never burn ..." read as instructions too
+    if ((first === 'always' || first === 'never') && words.length > 1) {
+      var second = words[1].replace(/[^A-Za-z]/g, '').toLowerCase();
+      return ACTION_WORDS.indexOf(second) !== -1;
+    }
+    return false;
+  }
+  function clearTipTimer() {
+    if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+  }
+  function scheduleTipReveal() {
+    clearTipTimer();
+    tipTimer = setTimeout(function () {
+      tipTimer = null;
+      var tk = $('feedback-takeaway');
+      if (!tk || tk.hidden || !$('screen-game').classList.contains('active')) return;
+      tk.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      if (reduceMotion) { tk.classList.add('tip-live'); return; }
+      tipTimer = setTimeout(function () {
+        tipTimer = null;
+        if (tk && !tk.hidden) tk.classList.add('tip-live');
+      }, 400);
+    }, 1500);
+  }
+
   function nextQuestion() {
+    clearTipTimer();
     if (game.done.length >= game.qids.length) { finishGame(); return; }
     renderQuestion();
   }
